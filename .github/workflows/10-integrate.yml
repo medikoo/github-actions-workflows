@@ -10,6 +10,138 @@ env:
   FORCE_COLOR: 1
 
 jobs:
+  linuxNode26:
+    name: "[Linux] Node.js v26: Unit tests"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Retrieve dependencies from cache
+        id: cacheNpm
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            node_modules
+          key: npm-v26-${{ runner.os }}-${{ github.ref }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-v26-${{ runner.os }}-${{ github.ref }}-
+
+      - name: Install Node.js and npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.x
+
+      - name: Install dependencies
+        if: steps.cacheNpm.outputs.cache-hit != 'true'
+        run: |
+          npm update --no-save
+          npm update --save-dev --no-save
+      - name: Unit tests
+        run: npm test
+
+  windowsNode26:
+    name: "[Windows] Node.js v26: Unit tests"
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Retrieve dependencies from cache
+        id: cacheNpm
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            node_modules
+          key: npm-v26-${{ runner.os }}-${{ github.ref }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-v26-${{ runner.os }}-${{ github.ref }}-
+
+      - name: Install Node.js and npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.x
+
+      - name: Install dependencies
+        if: steps.cacheNpm.outputs.cache-hit != 'true'
+        run: |
+          npm update --no-save
+          npm update --save-dev --no-save
+      - name: Unit tests
+        run: npm test
+
+  linuxNode24:
+    name: "[Linux] Node.js v24: Unit tests on npm package"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Retrieve dependencies from cache
+        id: cacheNpm
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            node_modules
+          key: npm-v24-${{ runner.os }}-${{ github.ref }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-v24-${{ runner.os }}-${{ github.ref }}-
+
+      - name: Install Node.js and npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+
+      - name: Install dependencies
+        if: steps.cacheNpm.outputs.cache-hit != 'true'
+        run: |
+          npm update --no-save
+          npm update --save-dev --no-save
+
+      - name: Build local package
+        run: npm pack
+
+      - name: Unit tests on npm package
+        run: |
+          NAME=`cat package.json | grep '"name": "' | grep -oE ": .*" | grep -oE '[^: ",]+'`
+          VERSION=`cat package.json | grep '"version": "' | grep -oE ": .*" | grep -oE '[^: ",]+'`
+          tar zxf "${NAME}-${VERSION}.tgz"
+          cp -R test "package"
+          ln -s "$(pwd)"/node_modules "package/node_modules"
+          cd "package"
+          npm test
+
+  linuxNode22:
+    name: "[Linux] Node.js v22: Unit tests with coverage"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Retrieve dependencies from cache
+        id: cacheNpm
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.npm
+            node_modules
+          key: npm-v22-${{ runner.os }}-${{ github.ref }}-${{ hashFiles('package.json') }}
+          restore-keys: npm-v22-${{ runner.os }}-${{ github.ref }}-
+
+      - name: Install Node.js and npm
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+
+      - name: Install dependencies
+        if: steps.cacheNpm.outputs.cache-hit != 'true'
+        run: |
+          npm update --no-save
+          npm update --save-dev --no-save
+      - name: Unit tests
+        run: npm run coverage
+      - uses: codecov/codecov-action@v5
+
   linuxNode20:
     name: "[Linux] Node.js v20: Unit tests"
     runs-on: ubuntu-latest
@@ -40,38 +172,8 @@ jobs:
       - name: Unit tests
         run: npm test
 
-  windowsNode20:
-    name: "[Windows] Node.js v20: Unit tests"
-    runs-on: windows-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Retrieve dependencies from cache
-        id: cacheNpm
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.npm
-            node_modules
-          key: npm-v20-${{ runner.os }}-${{ github.ref }}-${{ hashFiles('package.json') }}
-          restore-keys: npm-v20-${{ runner.os }}-${{ github.ref }}-
-
-      - name: Install Node.js and npm
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20.x
-
-      - name: Install dependencies
-        if: steps.cacheNpm.outputs.cache-hit != 'true'
-        run: |
-          npm update --no-save
-          npm update --save-dev --no-save
-      - name: Unit tests
-        run: npm test
-
   linuxNode18:
-    name: "[Linux] Node.js v18: Unit tests on npm package"
+    name: "[Linux] Node.js v18: Unit tests"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -97,22 +199,11 @@ jobs:
         run: |
           npm update --no-save
           npm update --save-dev --no-save
-
-      - name: Build local package
-        run: npm pack
-
-      - name: Unit tests on npm package
-        run: |
-          NAME=`cat package.json | grep '"name": "' | grep -oE ": .*" | grep -oE '[^: ",]+'`
-          VERSION=`cat package.json | grep '"version": "' | grep -oE ": .*" | grep -oE '[^: ",]+'`
-          tar zxf "${NAME}-${VERSION}.tgz"
-          cp -R test "package"
-          ln -s "$(pwd)"/node_modules "package/node_modules"
-          cd "package"
-          npm test
+      - name: Unit tests
+        run: npm test
 
   linuxNode16:
-    name: "[Linux] Node.js v16: Unit tests with coverage"
+    name: "[Linux] Node.js v16: Unit tests"
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -139,8 +230,7 @@ jobs:
           npm update --no-save
           npm update --save-dev --no-save
       - name: Unit tests
-        run: npm run coverage
-      - uses: codecov/codecov-action@v5
+        run: npm test
 
   linuxNode14:
     name: "[Linux] Node.js v14: Unit tests"
@@ -236,7 +326,18 @@ jobs:
     name: Tag if new version
     runs-on: ubuntu-latest
     needs:
-      [linuxNode20, windowsNode20, linuxNode18, linuxNode16, linuxNode14, linuxNode12, linuxNode10]
+      [
+        linuxNode26,
+        windowsNode26,
+        linuxNode24,
+        linuxNode22,
+        linuxNode20,
+        linuxNode18,
+        linuxNode16,
+        linuxNode14,
+        linuxNode12,
+        linuxNode10,
+      ]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
