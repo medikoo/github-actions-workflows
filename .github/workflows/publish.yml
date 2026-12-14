@@ -28,12 +28,12 @@ jobs:
           path: |
             ~/.npm
             node_modules
-          key: npm-v20-${{ runner.os }}-refs/heads/main-${{ hashFiles('package.json') }}
+          key: npm-v26-${{ runner.os }}-refs/heads/main-${{ hashFiles('package.json') }}
 
       - name: Install Node.js and npm
         uses: actions/setup-node@v7
         with:
-          node-version: 24.x
+          node-version: 26.x
           package-manager-cache: false
 
       - name: Publish new version
