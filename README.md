@@ -13,12 +13,12 @@ Reusable GitHub Actions workflows (`workflow_call`) for testing, validating, tag
 
 To keep CI thorough without duplicating heavy checks on every Node.js version, extra checks are distributed across the top three LTS lines:
 
-| Tier          | Platforms       | Checks                                                                                    |
-| ------------- | --------------- | ----------------------------------------------------------------------------------------- |
-| Latest LTS    | Linux + Windows | `npm test` on Linux & Windows; PR `validate` also runs Prettier & ESLint on updated files |
-| 1 LTS lower   | Linux           | `npm pack` tarball verification (extracts package, copies `test/`, links `node_modules`)  |
-| 2 LTS lower   | Linux           | Unit tests with coverage (`npm run coverage`) uploaded via `codecov/codecov-action@v5`    |
-| All lower LTS | Linux           | Plain unit tests (`npm test`); Node.js ≤ v6 strips `husky` from `package.json` first      |
+| Tier          | Platforms       | Checks                                                                                                          |
+| ------------- | --------------- | --------------------------------------------------------------------------------------------------------------- |
+| Latest LTS    | Linux + Windows | `npm test` on Linux & Windows; PR `validate` also runs Prettier & ESLint on updated files                       |
+| 1 LTS lower   | Linux           | `npm pack` tarball verification (extracts package, copies `test/`, links `node_modules`)                        |
+| 2 LTS lower   | Linux           | Unit tests with coverage (`npm run coverage`) uploaded via `codecov/codecov-action@v5`                          |
+| All lower LTS | Linux           | Plain unit tests (`npm test`); Node.js ≤ v6 installs deps with the runner's modern npm before switching Node.js |
 
 For example, with **v26** as the latest LTS, v26 runs Linux/Windows + lint/formatting, v24 runs `npm pack`, v22 runs coverage, and v20 and older run plain Linux unit tests.
 

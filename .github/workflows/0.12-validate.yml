@@ -404,18 +404,18 @@ jobs:
             npm-v6-${{ runner.os }}-${{ github.ref }}-
             npm-v6-${{ runner.os }}-refs/heads/main-
 
+      # Install with runner's modern Node.js/npm to avoid npm v2/v3 bugs (e.g. tar@2 ENOTDIR, husky)
+      - name: Install dependencies
+        if: steps.cacheNpm.outputs.cache-hit != 'true'
+        run: |
+          npm update --no-save
+          npm update --save-dev --no-save
+
       - name: Install Node.js and npm
         uses: actions/setup-node@v4
         with:
           node-version: 6.x
 
-      - name: Install dependencies
-        if: steps.cacheNpm.outputs.cache-hit != 'true'
-        run: |
-          # Remove husky from package.json to avoid problematic hook
-          sed '/husky": "/d' package.json > tmp && rm package.json && mv tmp package.json
-          npm update --no-save
-          npm update --save-dev --no-save
       - name: Unit tests
         run: npm test
 
@@ -438,18 +438,18 @@ jobs:
             npm-v4-${{ runner.os }}-${{ github.ref }}-
             npm-v4-${{ runner.os }}-refs/heads/main-
 
+      # Install with runner's modern Node.js/npm to avoid npm v2/v3 bugs (e.g. tar@2 ENOTDIR, husky)
+      - name: Install dependencies
+        if: steps.cacheNpm.outputs.cache-hit != 'true'
+        run: |
+          npm update --no-save
+          npm update --save-dev --no-save
+
       - name: Install Node.js and npm
         uses: actions/setup-node@v4
         with:
           node-version: 4.x
 
-      - name: Install dependencies
-        if: steps.cacheNpm.outputs.cache-hit != 'true'
-        run: |
-          # Remove husky from package.json to avoid problematic hook
-          sed '/husky": "/d' package.json > tmp && rm package.json && mv tmp package.json
-          npm update --no-save
-          npm update --save-dev --no-save
       - name: Unit tests
         run: npm test
 
@@ -472,17 +472,17 @@ jobs:
             npm-v0.12-${{ runner.os }}-${{ github.ref }}-
             npm-v0.12-${{ runner.os }}-refs/heads/main-
 
+      # Install with runner's modern Node.js/npm to avoid npm v2/v3 bugs (e.g. tar@2 ENOTDIR, husky)
+      - name: Install dependencies
+        if: steps.cacheNpm.outputs.cache-hit != 'true'
+        run: |
+          npm update --no-save
+          npm update --save-dev --no-save
+
       - name: Install Node.js and npm
         uses: actions/setup-node@v4
         with:
           node-version: "0.12"
 
-      - name: Install dependencies
-        if: steps.cacheNpm.outputs.cache-hit != 'true'
-        run: |
-          # Remove husky from package.json to avoid problematic hook
-          sed '/husky": "/d' package.json > tmp && rm package.json && mv tmp package.json
-          npm update --no-save
-          npm update --save-dev --no-save
       - name: Unit tests
         run: npm test

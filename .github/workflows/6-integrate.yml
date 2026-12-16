@@ -371,18 +371,18 @@ jobs:
           key: npm-v6${{ runner.os }}-${{ github.ref }}-${{ hashFiles('package.json') }}
           restore-keys: npm-v6-${{ runner.os }}-${{ github.ref }}-
 
+      # Install with runner's modern Node.js/npm to avoid npm v2/v3 bugs (e.g. tar@2 ENOTDIR, husky)
+      - name: Install dependencies
+        if: steps.cacheNpm.outputs.cache-hit != 'true'
+        run: |
+          npm update --no-save
+          npm update --save-dev --no-save
+
       - name: Install Node.js and npm
         uses: actions/setup-node@v4
         with:
           node-version: 6.x
 
-      - name: Install dependencies
-        if: steps.cacheNpm.outputs.cache-hit != 'true'
-        run: |
-          # Remove husky from package.json to avoid problematic hook
-          sed '/husky": "/d' package.json > tmp && rm package.json && mv tmp package.json
-          npm update --no-save
-          npm update --save-dev --no-save
       - name: Unit tests
         run: npm test
 
